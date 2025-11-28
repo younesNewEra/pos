@@ -1,11 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingBag, ClipboardList, ScanLine, Tags, Settings, Search, User, Moon, Sun } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, ClipboardList, ScanLine, Tags, Settings, Search, User, Moon, Sun, Menu, X } from 'lucide-react';
 import useStore from '../store/useStore';
 
 const Layout = ({ children }) => {
     const location = useLocation();
     const { darkMode, toggleDarkMode } = useStore();
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         if (darkMode) {
@@ -14,6 +15,11 @@ const Layout = ({ children }) => {
             document.documentElement.classList.remove('dark');
         }
     }, [darkMode]);
+
+    // Close sidebar when route changes
+    useEffect(() => {
+        setIsSidebarOpen(false);
+    }, [location.pathname]);
 
     const navItems = [
         { path: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -26,10 +32,30 @@ const Layout = ({ children }) => {
 
     return (
         <div className="flex h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+            {/* Mobile Sidebar Overlay */}
+            {isSidebarOpen && (
+                <div
+                    className="fixed inset-0 bg-black/50 z-40 md:hidden"
+                    onClick={() => setIsSidebarOpen(false)}
+                />
+            )}
+
             {/* Sidebar */}
-            <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 hidden md:flex flex-col transition-colors duration-200">
-                <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+            <aside
+                className={`
+          fixed md:static inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 
+          flex flex-col transition-transform duration-300 ease-in-out
+          ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+        `}
+            >
+                <div className="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
                     <h1 className="text-2xl font-bold text-blue-600 dark:text-blue-400">POS System</h1>
+                    <button
+                        onClick={() => setIsSidebarOpen(false)}
+                        className="md:hidden text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                    >
+                        <X size={24} />
+                    </button>
                 </div>
                 <nav className="flex-1 p-4 space-y-2">
                     {navItems.map((item) => {
@@ -64,11 +90,17 @@ const Layout = ({ children }) => {
             </aside>
 
             {/* Main Content */}
-            <div className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex-1 flex flex-col overflow-hidden w-full">
                 {/* Header */}
-                <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 h-16 flex items-center justify-between px-6 transition-colors duration-200">
+                <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 h-16 flex items-center justify-between px-4 md:px-6 transition-colors duration-200">
                     <div className="flex items-center gap-4 w-full max-w-md">
-                        <div className="relative w-full">
+                        <button
+                            onClick={() => setIsSidebarOpen(true)}
+                            className="md:hidden p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+                        >
+                            <Menu size={24} />
+                        </button>
+                        <div className="relative w-full hidden sm:block">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                             <input
                                 type="text"
@@ -77,7 +109,7 @@ const Layout = ({ children }) => {
                             />
                         </div>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 md:gap-4">
                         <button
                             onClick={toggleDarkMode}
                             className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
@@ -92,7 +124,7 @@ const Layout = ({ children }) => {
                 </header>
 
                 {/* Page Content */}
-                <main className="flex-1 overflow-auto p-6 bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+                <main className="flex-1 overflow-auto p-4 md:p-6 bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
                     {children}
                 </main>
             </div>
